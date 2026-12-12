@@ -39,9 +39,15 @@ int cli_launch(shroot_store *store, shroot_library *library, const char *name,
             binds[options.bind_count++] = (struct shroot_bind){bind_kind, argv[at], argv[at+1]};
             at += 2; continue;
         }
-        const char *route_names[] = {"--socket-path", "--socket-abstract", "--socket-resource-path", "--socket-resource-abstract"};
+        const char *route_names[] = {
+            "--socket-path",
+            "--socket-abstract",
+            "--socket-resource-path",
+            "--socket-resource-abstract",
+            "--socket-host-path"
+        };
         int multiple = 0;
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < 5; ++i) {
             if (strcmp(name, route_names[i])) continue;
             multiple = 1;
             if (at + 1 >= argc) { r = -EINVAL; break; }
