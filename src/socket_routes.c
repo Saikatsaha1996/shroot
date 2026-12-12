@@ -6,27 +6,33 @@
 
 int md_socket_route_option_valid(const char *option) {
     return md_equal(option,"--socket-path") || md_equal(option,"--socket-abstract")
-        || md_equal(option,"--socket-resource-path") || md_equal(option,"--socket-resource-abstract");
+        || md_equal(option,"--socket-resource-path") || md_equal(option,"--socket-resource-abstract")
+        || md_equal(option,"--socket-host-path");
 }
 const char *md_socket_route_option(const struct md_socket_route *route) {
+    if (route->native_path) return "--socket-host-path";
     return route->resources ? (route->abstract ? "--socket-resource-abstract" : "--socket-resource-path")
         : (route->abstract ? "--socket-abstract" : "--socket-path");
 }
 
 int md_socket_route_add(struct md_socket_routes *routes, const char *option,
                         const char *source, const char *destination) {
+    int native_path = md_equal(option, "--socket-host-path");
     int abstract = md_equal(option, "--socket-abstract") || md_equal(option,"--socket-resource-abstract");
     if (!md_socket_route_option_valid(option)) return -EINVAL;
     size_t n = md_length(source), d = md_length(destination);
     if (!n || n >= 108 || !d || d >= 108 || (!abstract && source[0] != '/')) return -EINVAL;
     for (unsigned i = 0; i < routes->count; i++)
-        if (routes->entries[i].abstract == abstract && md_equal(routes->entries[i].source, source)) return -EEXIST;
+        if (routes->entries[i].abstract == abstract
+                && routes->entries[i].native_path == native_path
+                && md_equal(routes->entries[i].source, source)) return -EEXIST;
     if (routes->count == MD_SOCKET_ROUTES_MAX) return -E2BIG;
     struct md_socket_route *route = &routes->entries[routes->count++];
     md_copy(route->source, sizeof(route->source), source);
     md_copy(route->destination, sizeof(route->destination), destination);
     route->abstract = abstract;
     route->resources=md_equal(option,"--socket-resource-path") || md_equal(option,"--socket-resource-abstract");
+    route->native_path = native_path;
     return 0;
 }
 
@@ -50,6 +56,11 @@ int md_socket_route_apply(const struct md_socket_routes *routes, struct sockaddr
         if (equal != bytes) continue;
         size_t n = md_length(route->destination);
         memset(address->sun_path, 0, sizeof(address->sun_path));
+        if (route->native_path) {
+            memcpy(address->sun_path, route->destination, n + 1);
+            *length = (unsigned)(prefix + n + 1);
+            return 3;
+        }
         memcpy(address->sun_path + 1, route->destination, n);
         *length = (unsigned)(prefix + 1 + n);
         return route->resources ? 2 : 1;

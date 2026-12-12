@@ -164,8 +164,9 @@ static int launch_command(shroot_context *context, const char *library, const ch
     }
     for (size_t i = 0; i < launch->route_count; ++i) {
         const struct shroot_socket_route *route = &launch->routes[i];
-        const char *names[] = {"--socket-path", "--socket-abstract", "--socket-resource-path", "--socket-resource-abstract"};
-        if (route->kind < SHROOT_SOCKET_PATH || route->kind > SHROOT_SOCKET_RESOURCE_ABSTRACT) { args.error = -EINVAL; break; }
+        const char *names[] = {"--socket-path", "--socket-abstract", "--socket-resource-path",
+            "--socket-resource-abstract", "--socket-host-path"};
+        if (route->kind < SHROOT_SOCKET_PATH || route->kind > SHROOT_SOCKET_HOST_PATH) { args.error = -EINVAL; break; }
         shroot_argument(&args, names[route->kind]);
         shroot_argument(&args, route->source); shroot_argument(&args, route->target);
     }
