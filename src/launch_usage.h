@@ -16,6 +16,7 @@ static inline void shroot_launch_usage(FILE *out) {
         "  --bind-store-ro STORE GUEST\n"
         "  --bind-fuse SOCKET GUEST   --bind-fuse-ro SOCKET GUEST\n"
         "Unix socket forwarding (guest address first, host abstract socket name second):\n"
+        "  --socket-host-path GUEST_PATH HOST_PATH\n"
         "  --socket-path GUEST_PATH HOST_NAME\n"
         "  --socket-abstract GUEST_NAME HOST_NAME\n"
         "  --socket-resource-path GUEST_PATH HOST_NAME\n"
